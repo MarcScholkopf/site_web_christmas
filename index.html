@@ -43,7 +43,9 @@ img{max-width:100%;border-radius:12px;margin-top:12px}
 .chim{left:calc(50% - 28px);bottom:30px;width:56px;height:46px;z-index:3;background:#9c4a35;border-top:10px solid #fff}
 .end{opacity:0;animation:show .6s 6.3s forwards}@keyframes show{to{opacity:1}}
 #skip{display:block;margin:0 0 0 auto;padding:4px 8px;font-size:12px;font-weight:normal;background:none;color:#6b6257;text-decoration:underline}
-#dbg{display:block;margin:14px auto 0;padding:4px 8px;font-size:11px;font-weight:normal;background:none;color:var(--ink);opacity:.25}
+#dbg{display:block;margin:0 auto;padding:6px 14px;font-size:12px;font-weight:normal;background:transparent;color:#8a7a5c;border:1px solid #d9c9a5;border-radius:999px;opacity:.75;transition:.2s}
+#dbg:hover,#dbg:focus-visible{opacity:1;background:#fdf0cf;border-color:var(--gold);color:var(--ink)}
+.back{padding:5px 10px;margin-top:10px;font-size:13px;font-weight:normal;background:#e8ddc8;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -59,17 +61,35 @@ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().re
 const say=t=>{const m=$('msg');if(m)m.textContent=t};
 const pick=a=>a[Math.random()*a.length|0];
 const shuffle=a=>a.sort(()=>Math.random()-.5);
+const STORY=[
+'Premier caprice : en te voyant approcher, le cadeau a détaché son nœud et lui a ordonné de courir. Le nœud, qui rêvait de vacances depuis l’emballage, n’a pas hésité une seconde.',
+'Privé de son nœud, le cadeau fait semblant de s’en moquer. Il prend un air de philosophe et déclare qu’il ne parlera qu’aux intellectuels. Il a préparé une devinette. Une seule : c’est la seule qu’il connaît.',
+'Vexé que tu aies trouvé, le cadeau appelle son complice : le lutin chargé de ranger ses affaires. Problème, le lutin a tout mélangé et jure que « c’était déjà comme ça en arrivant ».',
+'Le lutin, pris de remords, te glisse un message secret du Père Noël. Il l’a recopié après la pause chocolat chaud, qui a duré de 9 h à 17 h. La précision s’en ressent.',
+'Le cadeau, à bout d’arguments, engage une chorale pour te déconcentrer. Faute de budget, il n’a obtenu qu’une cloche, un sapin, une étoile et un autre cadeau, qui chante très faux.',
+'Dernier rempart : le coffre personnel du Père Noël. Le cadeau s’y est réfugié en hurlant qu’il connaît ses droits. Le code ? Le Père Noël l’a choisi lui-même, puis oublié, comme tous ses mots de passe.'
+];
+const ENTRE=[
+'Le nœud, rattrapé, négocie ses congés payés. Le cadeau le traite de traître et se drape dans son papier avec la dignité d’un burrito.',
+'Silence gêné. Le cadeau feuillette un dictionnaire pour trouver une deuxième devinette. Il abandonne à la lettre B et sonne le lutin.',
+'Le lutin, impressionné par ta mémoire, te demande où il a garé sa trottinette. Le cadeau le renvoie sur-le-champ. Le lutin dépose aussitôt un préavis de grève.',
+'Message décodé. Le cadeau rougit (enfin, il était déjà rouge) : personne ne devait savoir qu’on lui avait souhaité un joyeux Noël. Il passe au plan B : faire beaucoup de bruit.',
+'La chorale réclame son cachet, payable en papillotes. Le cadeau n’en a plus : il les a toutes mangées sous le coup du stress. Il court se barricader dans le coffre.',
+'Le coffre s’ouvre. Le cadeau soupire, remet son nœud de travers et avoue qu’au fond, il voulait juste qu’on s’occupe de lui. Soulève le couvercle, mais doucement : il est susceptible.'
+];
 const RATES=['Raté. Le paquet ricane.','Non. Même le lutin stagiaire avait trouvé.','Presque ! Enfin non, pas du tout.','Le Père Noël te regarde. Il est gêné.'];
 function fail(t){say(t||pick(RATES));if(++fails>=3&&$('skip'))$('skip').hidden=false}
-function screen(title,intro,html){c.innerHTML=`<h2>${title}</h2><p>${intro}</p>${html}<p id="msg" aria-live="polite"></p><button class="alt" id="skip">Passer</button>`;$('skip').onclick=win}
+function screen(title,intro,html){c.innerHTML=`<h2>${title}</h2>${/^\d/.test(title)?`<p><i>${STORY[step]}</i></p>`:''}<p>${intro}</p>${html}<p id="msg" aria-live="polite"></p><button class="alt" id="skip">Passer</button><button class="back">← Retour</button>`;$('skip').onclick=win;c.querySelector('.back').onclick=()=>back(step-1)}
 function locks(){$('locks').textContent='🔓'.repeat(Math.min(step,N))+'🔒'.repeat(N-Math.min(step,N))}
 function win(){step++;fails=0;locks();
  const b=['Un verrou saute ! Le paquet est vexé.','Bravo. On ne s’y attendait pas.','Incroyable. Tu as un cerveau.','Le ruban commence à transpirer.','Plus qu’un ! Le paquet négocie avec son avocat.','OUVERT ! Le paquet se rend.'][step-1];
- c.innerHTML=`<h2>${b}</h2><button id="n">${step<N?'Verrou suivant':'Soulever le couvercle'}</button>`;$('n').onclick=()=>GAMES[step]()}
+ c.innerHTML=`<h2>${b}</h2><p>${ENTRE[step-1]}</p><button id="n">${step<N?'Verrou suivant':'Soulever le couvercle'}</button><br><button class="back">← Retour</button>`;c.querySelector('.back').onclick=()=>back(step-1);$('n').onclick=()=>GAMES[step]()}
 
-function home(){locks();screen('Halte ! Ceci est un cadeau.','Il est emballé, verrouillé six fois et de très mauvaise foi. Pour l’ouvrir, il va falloir le mériter.',`<button id="go">Ouvrir ce cadeau</button>`);
- $('skip').remove();$('go').onclick=()=>GAMES[0]();
- /*DEBUG*/c.insertAdjacentHTML('beforeend','<button class="alt" id="dbg">🐞 Aller à la fin </button>');$('dbg').onclick=()=>{step=N;final()}/*FIN DEBUG*/}
+function home(){locks();screen('Halte ! Ceci est un cadeau.','Et pas n’importe lequel : un cadeau très mal élevé. À l’école des paquets, il a été renvoyé trois fois : il tirait la langue aux guirlandes, mordait le bolduc et répondait à la dinde.<br><br>Le Père Noël a tenté de le raisonner. Le cadeau lui a tiré la barbe, avalé la clé, puis s’est enfermé à double tour. Enfin, à sextuple tour, parce qu’il aime en faire trop.<br><br>Depuis, il boude. Il jure qu’il ne s’ouvrira que devant quelqu’un d’assez malin, patient et séduisant. Faute de mieux, c’est tombé sur toi. Six verrous t’attendent. Bon courage, et surtout ne le vexe pas.',`<button id="go">Ouvrir ce cadeau</button>`);
+ $('skip').remove();$('msg').remove();c.querySelector('.back').remove();$('go').onclick=()=>GAMES[0]();
+ /*DEBUG*/c.insertAdjacentHTML('beforeend','<button class="alt" id="dbg">✨ Aller à la fin</button>');$('dbg').onclick=()=>{step=N;final()}/*FIN DEBUG*/}
+
+function back(i){$('box').classList.remove('open');fails=0;step=Math.max(i,0);locks();i<0?home():GAMES[i]()}
 
 const GAMES=[
 ()=>{screen('1. Le nœud fuyard','Attrape le nœud 5 fois. Il n’est pas d’accord.','<div class="arena" id="a"><button id="r" style="left:35%;top:40%">🎀</button></div>');
@@ -77,7 +97,7 @@ const GAMES=[
 ()=>{screen('2. La devinette','J’ai des aiguilles mais je ne couds pas, je porte des boules sans jongler, et on me jette en janvier. Qui suis-je ?','<input id="i" autocomplete="off" aria-label="Ta réponse"><button id="ok">Répondre</button>');
  $('ok').onclick=()=>norm($('i').value).includes('SAPIN')?win():fail(fails?'Indice : il est vert et il perd ses cheveux sur le tapis.':'')},
 ()=>{screen('3. La mémoire du lutin','Retrouve les 6 paires. Le lutin, lui, en a oublié 5.','<div class="grid" id="g"></div>');
- let open=[],found=0;shuffle(['🎅','🦌','⛄','🍫','🧦','🥦','🎅','🦌','⛄','🍫','🧦','🥦']).forEach(e=>{const b=document.createElement('button');b.textContent='❔';b.onclick=()=>{if(open.length>1||b.textContent!=='❔')return;b.textContent=e;open.push(b);if(open.length<2)return;if(open[0].textContent===e){open=[];if(++found===6)setTimeout(win,500)}else setTimeout(()=>{open.forEach(x=>x.textContent='❔');open=[]},750)};$('g').append(b)})},
+ let open=[],found=0;shuffle(['🎅','🦌','⛄','🍫','🧦','🥦','🎅','🦌','⛄','🍫','🧦','🥦']).forEach(e=>{const b=document.createElement('button');b.textContent='❔';b.onclick=()=>{if(open.length>1||b.textContent!=='❔')return;b.textContent=e;open.push(b);if(open.length<2)return;if(open[0].textContent===e){open=[];if(++found===6)setTimeout(()=>b.isConnected&&win(),500)}else setTimeout(()=>{open.forEach(x=>x.textContent='❔');open=[]},750)};$('g').append(b)})},
 ()=>{screen('4. Le message codé','Un lutin a tapé ce message après trois chocolats chauds. Chaque lettre a glissé d’un cran dans l’alphabet.<br><b style="font-size:26px">KPZFVY OPFM</b>','<input id="i" autocomplete="off" aria-label="Message décodé"><button id="ok">Décoder</button>');
  $('ok').onclick=()=>norm($('i').value)==='JOYEUXNOEL'?win():fail(fails?'Indice : K veut dire J. À toi de continuer.':'')},
 ()=>{const E=['🔔','🎄','⭐','🎁'];screen('5. La chorale capricieuse','Regarde la séquence, puis répète-la. 6 symboles. Aucune pression.',`<div style="font-size:64px" id="d">🤫</div><div class="grid">${E.map(e=>`<button class="alt k">${e}</button>`).join('')}</div><button id="ok">Jouer la séquence</button>`);
@@ -99,7 +119,7 @@ function final(){$('box').classList.add('open');locks();
  <span class="moon">🌙</span><i class="snow"></i>
  <div class="team"><span>🦌</span><span>🦌</span><span>🦌</span><em></em><div class="sled"><span class="santa">🎅</span><span class="gifts">🎁🎁</span></div></div>
  <span class="letter">✉️</span><div class="roof"></div><div class="chim"></div></div>
- <p class="end"><b>… une lettre est tombée dans la cheminée.</b><br>Le Père Noël a aussitôt redémarré son bolide : il est reparti chercher un cadeau. Seulement voilà, sa voiture à quatre rennes-vapeur est coincée dans les embouteillages. Bouchon sur la Voie lactée, travaux à la sortie du pôle Nord, un lutin qui fait un créneau depuis mardi… Rudolphe klaxonne avec son nez, mais rien n’avance.<br><b>Ton cadeau arrive, avec un peu de retard. Merci de ne pas insulter le conducteur.</b></p><button id="again">Revoir l’exploit</button>`;
+ <p class="end"><b>… une lettre est tombée dans la cheminée.</b><br>Le Père Noël a aussitôt redémarré son bolide : il est reparti chercher un cadeau. Seulement voilà, sa voiture à quatre rennes-vapeur est coincée dans les embouteillages. Bouchon sur la Voie lactée, travaux à la sortie du pôle Nord, un lutin qui fait un créneau depuis mardi… Rudolphe klaxonne avec son nez, mais rien n’avance.<br><b>Ton cadeau arrive, avec un peu de retard. Merci de ne pas insulter le conducteur.</b></p><button id="again">Revoir l’exploit</button><br><button class="back">← Retour</button>`;c.querySelector('.back').onclick=()=>back(N-1);
  $('again').onclick=final}
 home();
 </script>
