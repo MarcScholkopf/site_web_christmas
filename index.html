@@ -69,7 +69,7 @@ function win(){step++;fails=0;locks();
 
 function home(){locks();screen('Halte ! Ceci est un cadeau.','Il est emballé, verrouillé six fois et de très mauvaise foi. Pour l’ouvrir, il va falloir le mériter.',`<button id="go">Ouvrir ce cadeau</button>`);
  $('skip').remove();$('go').onclick=()=>GAMES[0]();
- /*DEBUG*/c.insertAdjacentHTML('beforeend','<button class="alt" id="dbg">🐞 Aller à la fin (test)</button>');$('dbg').onclick=()=>{step=N;final()}/*FIN DEBUG*/}
+ /*DEBUG*/c.insertAdjacentHTML('beforeend','<button class="alt" id="dbg">🐞 Aller à la fin </button>');$('dbg').onclick=()=>{step=N;final()}/*FIN DEBUG*/}
 
 const GAMES=[
 ()=>{screen('1. Le nœud fuyard','Attrape le nœud 5 fois. Il n’est pas d’accord.','<div class="arena" id="a"><button id="r" style="left:35%;top:40%">🎀</button></div>');
