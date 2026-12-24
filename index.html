@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Un cadeau très mal élevé</title>
+<style>
+:root{--bg:#12463a;--card:#fff8ec;--ink:#23201c;--red:#c92f3c;--gold:#f2b632;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(#ffffff22 2px,transparent 3px) 0 0/34px 34px;color:var(--ink);font:17px/1.5 "Trebuchet MS",system-ui,sans-serif;display:flex;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+main{width:100%;max-width:460px;text-align:center}
+h1,h2{font-family:Georgia,serif;line-height:1.15;margin:.3em 0}
+.box{position:relative;width:150px;height:118px;margin:44px auto 14px;background:var(--red);border-radius:6px}
+.box:before{content:"";position:absolute;left:-9px;right:-9px;top:-18px;height:30px;background:#dc4450;border-radius:6px;transition:.8s}
+.box:after{content:"";position:absolute;left:62px;width:26px;top:-18px;bottom:0;background:var(--gold)}
+.bow{position:absolute;top:-52px;width:100%;font-size:40px;z-index:1;transition:.8s}
+.open:before,.open .bow{transform:translateY(-60px) rotate(-14deg)}
+.locks{font-size:22px;letter-spacing:4px}
+.card{background:var(--card);border-radius:16px;padding:18px;margin-top:12px;box-shadow:0 8px 0 #0004}
+button{font:inherit;font-weight:bold;border:0;border-radius:12px;padding:12px 18px;margin:5px;background:var(--red);color:#fff;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold)}
+.alt{background:#e8ddc8;color:var(--ink)}
+input,textarea{font:inherit;width:100%;padding:11px;border:2px solid #c9b99a;border-radius:10px;margin:6px 0;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid button{margin:0;padding:0;height:66px;font-size:30px}
+#msg{min-height:3em;font-weight:bold;color:var(--red)}
+.arena{height:250px;position:relative;border:2px dashed #c9b99a;border-radius:12px}
+.arena button{position:absolute;margin:0;transition:.18s}
+.time{display:flex;gap:6px}.time div{flex:1;background:var(--bg);color:#fff;border-radius:10px;padding:8px 0;font-size:13px}.time b{display:block;font-size:30px;font-variant-numeric:tabular-nums}
+img{max-width:100%;border-radius:12px;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<div class="box" id="box"><div class="bow">🎀</div></div>
+<div class="locks" id="locks"></div>
+<div class="card" id="c"></div>
+</main>
+<script>
+const SOURCE=document.documentElement.outerHTML;
+const CFG=/*CFG*/{"pret":false,"photo":"","texte":"Joyeux Noël ! Ton vrai cadeau est en route. Il a dû prendre le traîneau de la lenteur."}/*FIN*/;
+const $=i=>document.getElementById(i),c=$('c'),N=6;
+let step=0,fails=0;
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const say=t=>{const m=$('msg');if(m)m.textContent=t};
+const pick=a=>a[Math.random()*a.length|0];
+const shuffle=a=>a.sort(()=>Math.random()-.5);
+const RATES=['Raté. Le paquet ricane.','Non. Même le lutin stagiaire avait trouvé.','Presque ! Enfin non, pas du tout.','Le Père Noël te regarde. Il est gêné.'];
+function fail(t){say(t||pick(RATES));if(++fails>=3&&$('skip'))$('skip').hidden=false}
+function screen(title,intro,html){c.innerHTML=`<h2>${title}</h2><p>${intro}</p>${html}<p id="msg" aria-live="polite"></p><button class="alt" id="skip" hidden>Supplier le lutin de passer ce verrou</button>`;$('skip').onclick=win}
+function locks(){$('locks').textContent='🔓'.repeat(Math.min(step,N))+'🔒'.repeat(N-Math.min(step,N))}
+function win(){step++;fails=0;locks();
+ const b=['Un verrou saute ! Le paquet est vexé.','Bravo. On ne s’y attendait pas.','Incroyable. Tu as un cerveau.','Le ruban commence à transpirer.','Plus qu’un ! Le paquet négocie avec son avocat.','OUVERT ! Le paquet se rend.'][step-1];
+ c.innerHTML=`<h2>${b}</h2><button id="n">${step<N?'Verrou suivant':'Soulever le couvercle'}</button>`;$('n').onclick=()=>GAMES[step]()}
+
+function home(){locks();screen('Halte ! Ceci est un cadeau.','Il est emballé, verrouillé six fois et de très mauvaise foi. Pour l’ouvrir, il va falloir le mériter.',`<button id="go">Ouvrir ce cadeau</button>${CFG.pret?'':'<br><button class="alt" id="prep">Préparer le cadeau (réservé au Père Noël)</button>'}`);
+ $('go').onclick=()=>GAMES[0]();if($('prep'))$('prep').onclick=prepare}
+
+const GAMES=[
+()=>{screen('1. Le nœud fuyard','Attrape le nœud 5 fois. Il n’est pas d’accord.','<div class="arena" id="a"><button id="r" style="left:35%;top:40%">🎀</button></div>');
+ let n=0;const r=$('r'),a=$('a');r.onclick=()=>{if(++n===5)return win();say(['Aïe !','Hé, ça chatouille !','Lâche-moi !','Je vais le dire à ma mère !'][n-1]);r.style.left=Math.random()*(a.clientWidth-r.offsetWidth)+'px';r.style.top=Math.random()*(a.clientHeight-r.offsetHeight)+'px'}},
+()=>{screen('2. La devinette','J’ai des aiguilles mais je ne couds pas, je porte des boules sans jongler, et on me jette en janvier. Qui suis-je ?','<input id="i" autocomplete="off" aria-label="Ta réponse"><button id="ok">Répondre</button>');
+ $('ok').onclick=()=>norm($('i').value).includes('SAPIN')?win():fail(fails?'Indice : il est vert et il perd ses cheveux sur le tapis.':'')},
+()=>{screen('3. La mémoire du lutin','Retrouve les 6 paires. Le lutin, lui, en a oublié 5.','<div class="grid" id="g"></div>');
+ let open=[],found=0;shuffle(['🎅','🦌','⛄','🍫','🧦','🥦','🎅','🦌','⛄','🍫','🧦','🥦']).forEach(e=>{const b=document.createElement('button');b.textContent='❔';b.onclick=()=>{if(open.length>1||b.textContent!=='❔')return;b.textContent=e;open.push(b);if(open.length<2)return;if(open[0].textContent===e){open=[];if(++found===6)setTimeout(win,500)}else setTimeout(()=>{open.forEach(x=>x.textContent='❔');open=[]},750)};$('g').append(b)})},
+()=>{screen('4. Le message codé','Un lutin a tapé ce message après trois chocolats chauds. Chaque lettre a glissé d’un cran dans l’alphabet.<br><b style="font-size:26px">KPZFVY OPFM</b>','<input id="i" autocomplete="off" aria-label="Message décodé"><button id="ok">Décoder</button>');
+ $('ok').onclick=()=>norm($('i').value)==='JOYEUXNOEL'?win():fail(fails?'Indice : K veut dire J. À toi de continuer.':'')},
+()=>{const E=['🔔','🎄','⭐','🎁'];screen('5. La chorale capricieuse','Regarde la séquence, puis répète-la. 6 symboles. Aucune pression.',`<div style="font-size:64px" id="d">🤫</div><div class="grid">${E.map(e=>`<button class="alt k">${e}</button>`).join('')}</div><button id="ok">Jouer la séquence</button>`);
+ let s=[],p=0,busy=true;const d=$('d');
+ $('ok').onclick=()=>{s=Array.from({length:6},()=>pick(E));p=0;busy=true;$('ok').disabled=true;say('');let i=0;const t=setInterval(()=>{if(!d.isConnected)return clearInterval(t);d.textContent='';if(i===6){clearInterval(t);d.textContent='👂';busy=false;$('ok').disabled=false;return}setTimeout(()=>d.textContent=s[i++],180)},850)};
+ c.querySelectorAll('.k').forEach(b=>b.onclick=()=>{if(busy)return;d.textContent=b.textContent;if(b.textContent!==s[p]){busy=true;return fail('Fausse note ! Relance la séquence.')}if(++p===6){busy=true;win()}})},
+()=>{const E=['🍊','🍫','🦌','⭐','🧦','🔔'];screen('6. Le coffre du Père Noël','Trouve les 4 symboles secrets, tous différents, dans le bon ordre.<br>✅ = bien placé, 🔄 = présent mais mal placé.',`<div id="h"></div><div style="font-size:32px;min-height:48px" id="d"></div><div class="grid" style="grid-template-columns:repeat(6,1fr)">${E.map(e=>`<button class="alt k">${e}</button>`).join('')}</div><button class="alt" id="del">Effacer</button>`);
+ let code=shuffle([...E]).slice(0,4),g=[],n=0;
+ $('del').onclick=()=>{g=[];$('d').textContent=''};
+ c.querySelectorAll('.k').forEach(b=>b.onclick=()=>{const e=b.textContent;if(g.includes(e))return;g.push(e);$('d').textContent=g.join(' ');if(g.length<4)return;
+  const ok=g.filter((x,i)=>x===code[i]).length,mal=g.filter(x=>code.includes(x)).length-ok;if(ok===4)return win();
+  $('h').insertAdjacentHTML('beforeend',`<div>${g.join(' ')} : ${ok} ✅ ${mal} 🔄</div>`);g=[];$('d').textContent='';fail();
+  if(++n%10===0){code=shuffle([...E]).slice(0,4);$('h').innerHTML='';say('10 essais ! Le Père Noël a changé le code, par pure méchanceté.')}})},
+final
+];
+
+function final(){$('box').classList.add('open');locks();
+ let end;try{end=+localStorage.getItem('finCadeau')}catch(e){}
+ if(!end){end=Date.now()+4*864e5;try{localStorage.setItem('finCadeau',end)}catch(e){}}
+ c.innerHTML=`<h2>Surprise ! … Enfin, bientôt.</h2><p>Ton cadeau est coincé quelque part entre le pôle Nord et ta porte. Arrivée estimée dans :</p><div class="time" id="t"></div><div id="ph"></div><p id="tx" style="white-space:pre-line"></p>`;
+ if(CFG.photo){const im=new Image();im.src=CFG.photo;im.alt='Le cadeau qui arrive';$('ph').append(im)}else $('ph').innerHTML='<p>📷 La photo du cadeau apparaîtra ici.</p>';
+ $('tx').textContent=CFG.texte;
+ const tick=()=>{let s=Math.max(0,Math.ceil((end-Date.now())/1000));$('t').innerHTML=[[s/86400|0,'jours'],[s/3600%24|0,'heures'],[s/60%60|0,'min'],[s%60,'sec']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('')};
+ tick();setInterval(tick,1000)}
+
+function prepare(){let photo=CFG.photo;
+ c.innerHTML=`<h2>Atelier secret</h2><p>Choisis la photo, écris ton message, puis télécharge le cadeau terminé.</p><input type="file" accept="image/*" id="f" aria-label="Photo du cadeau"><textarea id="x" rows="5" aria-label="Ton message"></textarea><button id="dl">Télécharger le cadeau terminé</button><button class="alt" id="back">Retour</button><p id="msg"></p>`;
+ $('x').value=CFG.texte;$('back').onclick=home;
+ $('f').onchange=e=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),v=document.createElement('canvas');v.width=im.width*k;v.height=im.height*k;v.getContext('2d').drawImage(im,0,0,v.width,v.height);photo=v.toDataURL('image/jpeg',.82);say('Photo ajoutée ✔')};im.onerror=()=>say('Format illisible. Essaie une photo JPG ou PNG.');im.src=URL.createObjectURL(e.target.files[0])};
+ $('dl').onclick=()=>{if(!photo)return say('Il manque la photo !');
+  const json=JSON.stringify({pret:true,photo,texte:$('x').value}).replace(/</g,'\\u003c');
+  const out='<!doctype html>\n<html lang="fr">'+SOURCE.slice(SOURCE.indexOf('<head>')).replace(/\/\*CFG\*\/.*?\/\*FIN\*\//,()=>'/*CFG*/'+json+'/*FIN*/');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/html'}));a.download='index.html';a.click();say('Téléchargé ! Mets ce nouveau fichier en ligne.')}}
+home();
+</script>
+</body>
+</html>
