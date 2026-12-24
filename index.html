@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Un cadeau très mal élevé</title>
+<style>
+:root{--bg:#12463a;--card:#fff8ec;--ink:#23201c;--red:#c92f3c;--gold:#f2b632;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(#ffffff22 2px,transparent 3px) 0 0/34px 34px;color:var(--ink);font:17px/1.5 "Trebuchet MS",system-ui,sans-serif;display:flex;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+main{width:100%;max-width:460px;text-align:center}
+h1,h2{font-family:Georgia,serif;line-height:1.15;margin:.3em 0}
+.box{position:relative;width:150px;height:118px;margin:44px auto 14px;background:var(--red);border-radius:6px}
+.box:before{content:"";position:absolute;left:-9px;right:-9px;top:-18px;height:30px;background:#dc4450;border-radius:6px;transition:.8s}
+.box:after{content:"";position:absolute;left:62px;width:26px;top:-18px;bottom:0;background:var(--gold)}
+.bow{position:absolute;top:-52px;width:100%;font-size:40px;z-index:1;transition:.8s}
+.open:before,.open .bow{transform:translateY(-60px) rotate(-14deg)}
+.locks{font-size:22px;letter-spacing:4px}
+.card{background:var(--card);border-radius:16px;padding:18px;margin-top:12px;box-shadow:0 8px 0 #0004}
+button{font:inherit;font-weight:bold;border:0;border-radius:12px;padding:12px 18px;margin:5px;background:var(--red);color:#fff;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold)}
+.alt{background:#e8ddc8;color:var(--ink)}
+input,textarea{font:inherit;width:100%;padding:11px;border:2px solid #c9b99a;border-radius:10px;margin:6px 0;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid button{margin:0;padding:0;height:66px;font-size:30px}
+#msg{min-height:3em;font-weight:bold;color:var(--red)}
+.arena{height:250px;position:relative;border:2px dashed #c9b99a;border-radius:12px}
+.arena button{position:absolute;margin:0;transition:.18s}
+.time{display:flex;gap:6px}.time div{flex:1;background:var(--bg);color:#fff;border-radius:10px;padding:8px 0;font-size:13px}.time b{display:block;font-size:30px;font-variant-numeric:tabular-nums}
+img{max-width:100%;border-radius:12px;margin-top:12px}
+.sky{position:relative;height:300px;overflow:hidden;border-radius:12px;background:linear-gradient(#0b1440,#35407a)}
+.sky>*{position:absolute}.moon{right:14px;top:10px;font-size:34px}
+.snow{inset:0;background:linear-gradient(90deg,transparent,#fff9) 0 0/34px 2px no-repeat,radial-gradient(#fff 1.5px,transparent 2px) 0 0/47px 41px;animation:snow .25s linear infinite}
+@keyframes snow{to{background-position:400px 0,47px 0}}
+.team{top:60px;left:100%;display:flex;align-items:center;font-size:30px;white-space:nowrap;z-index:2;animation:fly 9s linear forwards}
+.team em{width:18px;height:3px;background:var(--gold)}
+.sled{position:relative;width:96px;height:34px;margin-top:20px;background:var(--red);border-radius:6px 6px 26px 8px;border-bottom:5px solid var(--gold)}
+.santa{position:absolute;left:10px;bottom:14px;font-size:38px}.gifts{position:absolute;right:2px;bottom:22px;font-size:22px}
+@keyframes fly{0%{left:100%;top:40px}14%{left:-240px;top:90px}14.1%{left:100%;top:110px}28%{left:-240px;top:30px}28.1%{left:100%;top:30px}48%,68%{left:calc(50% - 150px);top:65px;animation-timing-function:ease-in}80%,100%{left:-260px;top:0}}
+.letter{left:calc(50% - 16px);top:125px;font-size:28px;opacity:0;z-index:1;animation:drop 9s ease-in forwards}
+@keyframes drop{0%,53%{opacity:0;top:125px}54%{opacity:1;top:125px}68%{opacity:1;top:225px;transform:rotate(360deg)}69%,100%{opacity:0;top:240px}}
+.roof{left:0;right:0;bottom:0;height:52px;background:#f4f7ff;clip-path:polygon(0 100%,50% 0,100% 100%)}
+.chim{left:calc(50% - 28px);bottom:30px;width:56px;height:46px;z-index:3;background:#9c4a35;border-top:10px solid #fff}
+.end{opacity:0;animation:show .6s 6.3s forwards}@keyframes show{to{opacity:1}}
+#skip{display:block;margin:0 0 0 auto;padding:4px 8px;font-size:12px;font-weight:normal;background:none;color:#6b6257;text-decoration:underline}
+#dbg{display:block;margin:14px auto 0;padding:4px 8px;font-size:11px;font-weight:normal;background:none;color:var(--ink);opacity:.25}
+</style>
+</head>
+<body>
+<main>
+<div class="box" id="box"><div class="bow">🎀</div></div>
+<div class="locks" id="locks"></div>
+<div class="card" id="c"></div>
+</main>
+<script>
+const $=i=>document.getElementById(i),c=$('c'),N=6;
+let step=0,fails=0;
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const say=t=>{const m=$('msg');if(m)m.textContent=t};
+const pick=a=>a[Math.random()*a.length|0];
+const shuffle=a=>a.sort(()=>Math.random()-.5);
+const RATES=['Raté. Le paquet ricane.','Non. Même le lutin stagiaire avait trouvé.','Presque ! Enfin non, pas du tout.','Le Père Noël te regarde. Il est gêné.'];
+function fail(t){say(t||pick(RATES));if(++fails>=3&&$('skip'))$('skip').hidden=false}
+function screen(title,intro,html){c.innerHTML=`<h2>${title}</h2><p>${intro}</p>${html}<p id="msg" aria-live="polite"></p><button class="alt" id="skip">Passer</button>`;$('skip').onclick=win}
+function locks(){$('locks').textContent='🔓'.repeat(Math.min(step,N))+'🔒'.repeat(N-Math.min(step,N))}
+function win(){step++;fails=0;locks();
+ const b=['Un verrou saute ! Le paquet est vexé.','Bravo. On ne s’y attendait pas.','Incroyable. Tu as un cerveau.','Le ruban commence à transpirer.','Plus qu’un ! Le paquet négocie avec son avocat.','OUVERT ! Le paquet se rend.'][step-1];
+ c.innerHTML=`<h2>${b}</h2><button id="n">${step<N?'Verrou suivant':'Soulever le couvercle'}</button>`;$('n').onclick=()=>GAMES[step]()}
+
+function home(){locks();screen('Halte ! Ceci est un cadeau.','Il est emballé, verrouillé six fois et de très mauvaise foi. Pour l’ouvrir, il va falloir le mériter.',`<button id="go">Ouvrir ce cadeau</button>`);
+ $('skip').remove();$('go').onclick=()=>GAMES[0]();
+ /*DEBUG*/c.insertAdjacentHTML('beforeend','<button class="alt" id="dbg">🐞 Aller à la fin (test)</button>');$('dbg').onclick=()=>{step=N;final()}/*FIN DEBUG*/}
+
+const GAMES=[
+()=>{screen('1. Le nœud fuyard','Attrape le nœud 5 fois. Il n’est pas d’accord.','<div class="arena" id="a"><button id="r" style="left:35%;top:40%">🎀</button></div>');
+ let n=0;const r=$('r'),a=$('a');r.onclick=()=>{if(++n===5)return win();say(['Aïe !','Hé, ça chatouille !','Lâche-moi !','Je vais le dire à ma mère !'][n-1]);r.style.left=Math.random()*(a.clientWidth-r.offsetWidth)+'px';r.style.top=Math.random()*(a.clientHeight-r.offsetHeight)+'px'}},
+()=>{screen('2. La devinette','J’ai des aiguilles mais je ne couds pas, je porte des boules sans jongler, et on me jette en janvier. Qui suis-je ?','<input id="i" autocomplete="off" aria-label="Ta réponse"><button id="ok">Répondre</button>');
+ $('ok').onclick=()=>norm($('i').value).includes('SAPIN')?win():fail(fails?'Indice : il est vert et il perd ses cheveux sur le tapis.':'')},
+()=>{screen('3. La mémoire du lutin','Retrouve les 6 paires. Le lutin, lui, en a oublié 5.','<div class="grid" id="g"></div>');
+ let open=[],found=0;shuffle(['🎅','🦌','⛄','🍫','🧦','🥦','🎅','🦌','⛄','🍫','🧦','🥦']).forEach(e=>{const b=document.createElement('button');b.textContent='❔';b.onclick=()=>{if(open.length>1||b.textContent!=='❔')return;b.textContent=e;open.push(b);if(open.length<2)return;if(open[0].textContent===e){open=[];if(++found===6)setTimeout(win,500)}else setTimeout(()=>{open.forEach(x=>x.textContent='❔');open=[]},750)};$('g').append(b)})},
+()=>{screen('4. Le message codé','Un lutin a tapé ce message après trois chocolats chauds. Chaque lettre a glissé d’un cran dans l’alphabet.<br><b style="font-size:26px">KPZFVY OPFM</b>','<input id="i" autocomplete="off" aria-label="Message décodé"><button id="ok">Décoder</button>');
+ $('ok').onclick=()=>norm($('i').value)==='JOYEUXNOEL'?win():fail(fails?'Indice : K veut dire J. À toi de continuer.':'')},
+()=>{const E=['🔔','🎄','⭐','🎁'];screen('5. La chorale capricieuse','Regarde la séquence, puis répète-la. 6 symboles. Aucune pression.',`<div style="font-size:64px" id="d">🤫</div><div class="grid">${E.map(e=>`<button class="alt k">${e}</button>`).join('')}</div><button id="ok">Jouer la séquence</button>`);
+ let s=[],p=0,busy=true;const d=$('d');
+ $('ok').onclick=()=>{s=Array.from({length:6},()=>pick(E));p=0;busy=true;$('ok').disabled=true;say('');let i=0;const t=setInterval(()=>{if(!d.isConnected)return clearInterval(t);d.textContent='';if(i===6){clearInterval(t);d.textContent='👂';busy=false;$('ok').disabled=false;return}setTimeout(()=>d.textContent=s[i++],180)},850)};
+ c.querySelectorAll('.k').forEach(b=>b.onclick=()=>{if(busy)return;d.textContent=b.textContent;if(b.textContent!==s[p]){busy=true;return fail('Fausse note ! Relance la séquence.')}if(++p===6){busy=true;win()}})},
+()=>{const E=['🍊','🍫','🦌','⭐','🧦','🔔'];screen('6. Le coffre du Père Noël','Trouve les 4 symboles secrets, tous différents, dans le bon ordre.<br>✅ = bien placé, 🔄 = présent mais mal placé.',`<div id="h"></div><div style="font-size:32px;min-height:48px" id="d"></div><div class="grid" style="grid-template-columns:repeat(6,1fr)">${E.map(e=>`<button class="alt k">${e}</button>`).join('')}</div><button class="alt" id="del">Effacer</button>`);
+ let code=shuffle([...E]).slice(0,4),g=[],n=0;
+ $('del').onclick=()=>{g=[];$('d').textContent=''};
+ c.querySelectorAll('.k').forEach(b=>b.onclick=()=>{const e=b.textContent;if(g.includes(e))return;g.push(e);$('d').textContent=g.join(' ');if(g.length<4)return;
+  const ok=g.filter((x,i)=>x===code[i]).length,mal=g.filter(x=>code.includes(x)).length-ok;if(ok===4)return win();
+  $('h').insertAdjacentHTML('beforeend',`<div>${g.join(' ')} : ${ok} ✅ ${mal} 🔄</div>`);g=[];$('d').textContent='';fail();
+  if(++n%10===0){code=shuffle([...E]).slice(0,4);$('h').innerHTML='';say('10 essais ! Le Père Noël a changé le code, par pure méchanceté.')}})},
+final
+];
+
+function final(){$('box').classList.add('open');locks();
+ c.innerHTML=`<h2>Au milieu de la nuit dernière…</h2><div class="sky" role="img" aria-label="Le Père Noël fonce en traîneau et dépose une lettre dans une cheminée">
+ <span class="moon">🌙</span><i class="snow"></i>
+ <div class="team"><span>🦌</span><span>🦌</span><span>🦌</span><em></em><div class="sled"><span class="santa">🎅</span><span class="gifts">🎁🎁</span></div></div>
+ <span class="letter">✉️</span><div class="roof"></div><div class="chim"></div></div>
+ <p class="end"><b>… une lettre est tombée dans la cheminée.</b><br>Le Père Noël a aussitôt redémarré son bolide : il est reparti chercher un cadeau. Seulement voilà, sa voiture à quatre rennes-vapeur est coincée dans les embouteillages. Bouchon sur la Voie lactée, travaux à la sortie du pôle Nord, un lutin qui fait un créneau depuis mardi… Rudolphe klaxonne avec son nez, mais rien n’avance.<br><b>Ton cadeau arrive, avec un peu de retard. Merci de ne pas insulter le conducteur.</b></p><button id="again">Revoir l’exploit</button>`;
+ $('again').onclick=final}
+home();
+</script>
+</body>
+</html>
